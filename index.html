@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Лисси — чат‑менеджер для MAX</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Лисси — умный чат‑менеджер для MAX: ранги участников, мат‑фильтр, предупреждения и автонаказания, удобные настройки владельца." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top left,#ffe3f5 0,#f6d1ff 30%,#f4b9ff 55%,#f08fd6 100%);
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --accent: #ff5da8;
+      --accent-soft: rgba(255, 93, 168, 0.1);
+      --text-main: #1b1b1f;
+      --text-muted: #6b6b7a;
+      --border-subtle: rgba(255,255,255,0.6);
+      --shadow-soft: 0 24px 60px rgba(0, 0, 0, 0.12);
+      --radius-xl: 32px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --transition: 180ms ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-main);
+      background: var(--bg-gradient);
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1080px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.96), rgba(255,248,255,0.9));
+      border-radius: 40px;
+      box-shadow: var(--shadow-soft);
+      padding: 28px 26px 32px;
+      backdrop-filter: blur(18px);
+    }
+
+    @media (min-width: 768px) {
+      .page {
+        padding: 32px 40px 40px;
+      }
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px 999px 20px 20px;
+      background: radial-gradient(circle at 30% 20%, #fff7ff 0, #ffb8dd 35%, #ff6aa9 80%);
+      position: relative;
+      box-shadow: 0 8px 22px rgba(255, 94, 166, 0.4);
+    }
+    .logo-mark::before,
+    .logo-mark::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      width: 14px;
+      height: 18px;
+      border-radius: 999px 999px 6px 6px;
+      background: linear-gradient(180deg, #ffd6f0, #ff76b4);
+    }
+    .logo-mark::before { left: 4px; transform: rotate(-8deg); }
+    .logo-mark::after  { right: 4px; transform: rotate(8deg); }
+
+    .logo-text-main {
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .logo-text-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    nav {
+      display: none;
+      gap: 18px;
+      font-size: 13px;
+    }
+
+    @media (min-width: 768px) {
+      nav { display: flex; }
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: color var(--transition), background-color var(--transition);
+    }
+    nav a:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.4fr);
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    @media (max-width: 767px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-title {
+      font-size: clamp(26px, 4vw, 34px);
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      margin-bottom: 10px;
+    }
+
+    .hero-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 430px;
+      margin-bottom: 16px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      border: none;
+      cursor: pointer;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #ff6aa9, #ff2e84);
+      color: white;
+      box-shadow: 0 12px 30px rgba(255, 73, 150, 0.55);
+      transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow: 0 18px 36px rgba(255, 73, 150, 0.7);
+    }
+
+    .btn-ghost {
+      border-radius: 999px;
+      padding: 9px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--text-main);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--transition), box-shadow var(--transition);
+    }
+    .btn-ghost:hover {
+      background: white;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .hero-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .hero-card {
+      border-radius: var(--radius-xl);
+      background: var(--card-bg);
+      box-shadow: 0 16px 38px rgba(201, 112, 166, 0.35);
+      padding: 16px 16px 14px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .hero-card-gradient {
+      position: absolute;
+      inset: -80px -80px auto auto;
+      background: radial-gradient(circle at 20% 0, rgba(255,255,255,0.94), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .hero-card-inner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .hero-avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #fff8ff 0, #ffb9e4 40%, #ff4d9c 85%);
+      position: relative;
+      box-shadow: 0 14px 36px rgba(255, 73, 150, 0.55);
+    }
+    .hero-avatar::before,
+    .hero-avatar::after {
+      content: "";
+      position: absolute;
+      top: -14px;
+      width: 22px;
+      height: 26px;
+      border-radius: 999px 999px 12px 12px;
+      background: linear-gradient(180deg, #ffe1f4, #ff7fbc);
+    }
+    .hero-avatar::before { left: 9px; transform: rotate(-10deg); }
+    .hero-avatar::after  { right: 9px; transform: rotate(10deg); }
+
+    .hero-avatar-center {
+      position: absolute;
+      inset: 18px;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 20%, #ffffff 0, #ffcde9 60%, #ff6aa9 95%);
+    }
+
+    .hero-bot-name {
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 3px;
+    }
+    .hero-bot-role {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255,255,255,0.8);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip-circle {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #4ade80;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .feature-card {
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      padding: 12px 13px 13px;
+      font-size: 13px;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.09);
+      border-color: rgba(255, 166, 214, 0.8);
+    }
+
+    .feature-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      background: rgba(255, 93, 168, 0.08);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .feature-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .feature-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .how {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr);
+      gap: 18px;
+      margin-bottom: 24px;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 767px) {
+      .how {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .steps {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .step-number {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255, 93, 168, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .step-title {
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    .step-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .how-card {
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 12px 14px 13px;
+      border: 1px solid rgba(255, 246, 255, 0.9);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .how-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 11px;
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      overflow-x: auto;
+    }
+
+    .faq {
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 246, 255, 0.9);
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .faq dt {
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .faq dd {
+      margin: 0 0 6px;
+      line-height: 1.45;
+    }
+
+    footer {
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.7);
+      font-size: 11px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="logo">
+        <div class="logo-mark"></div>
+        <div>
+          <div class="logo-text-main">Лисси</div>
+          <div class="logo-text-sub">чат‑менеджер для MAX</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#features">Возможности</a>
+        <a href="#how">Как работает</a>
+        <a href="#connect">Подключение</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- HERO -->
+      <section class="hero">
+        <div>
+          <div class="hero-badge">
+            <span>Надёжная модерация</span>
+          </div>
+          <h1 class="hero-title">Лисси — умный чат‑менеджер<br>для ваших бесед</h1>
+          <p class="hero-subtitle">
+            Автоматический мат‑фильтр, предупреждения и санкции, система рангов и гибкие настройки для владельца чата. Всё, чтобы беседы оставались аккуратными.
+          </p>
+          <div class="hero-cta">
+            <button class="btn-primary" onclick="window.open('https://max.ru', '_blank')">
+              Добавить Лисси в чат
+            </button>
+            <button class="btn-ghost" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">
+              Посмотреть возможности
+            </button>
+          </div>
+          <p class="hero-meta">
+            Работает на платформе MAX. Настраивается за пару минут — прямо из чата.
+          </p>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-card-gradient"></div>
+          <div class="hero-card-inner">
+            <div class="hero-avatar">
+              <div class="hero-avatar-center"></div>
+            </div>
+            <div>
+              <div class="hero-bot-name">Лисси — чат‑менеджер</div>
+              <div class="hero-bot-role">следит за порядком в беседах</div>
+              <div class="hero-stats">
+                <div class="chip">
+                  <span class="chip-circle"></span>
+                  Мат‑фильтр активен
+                </div>
+                <div class="chip">
+                  4 уровня прав
+                </div>
+                <div class="chip">
+                  Автобан и мут
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURES -->
+      <section id="features">
+        <h2 class="section-title">Что умеет Лисси</h2>
+        <div class="features">
+          <article class="feature-card">
+            <div class="feature-icon">🛡️</div>
+            <h3 class="feature-title">Мат‑фильтр и предупреждения</h3>
+            <p class="feature-text">
+              Лисси отслеживает сообщения, удаляет нецензурную лексику и выдаёт предупреждения. По достижении лимита — мут, кик или бан по вашим правилам.
+            </p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🎚️</div>
+            <h3 class="feature-title">Ранги и права</h3>
+            <p class="feature-text">
+              4 уровня: владелец, админы, модераторы и пользователи. Гибко настраиваемые права — кто может банить, менять настройки и сбрасывать варны.
+            </p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">⚙️</div>
+            <h3 class="feature-title">Настройки из чата</h3>
+            <p class="feature-text">
+              Все параметры управляются командами и удобной inline‑клавиатурой: лимит варнов, тип наказания, время мута, права для рангов.
+            </p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🤖</div>
+            <h3 class="feature-title">Ручные действия</h3>
+            <p class="feature-text">
+              Быстрые команды по reply: /бан, /ранг, /сброс_варнов. Модерация занимает секунды даже в активных беседах.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section id="how" class="how">
+        <div>
+          <h2 class="section-title">Как это работает</h2>
+          <div class="steps">
+            <div class="step">
+              <div class="step-number">1</div>
+              <div>
+                <div class="step-title">Владелец и ранги</div>
+                <div class="step-text">
+                  Владелец чата запускает <code>/инициализация</code>, получает максимальный ранг и раздаёт роли /ранг: юзер, мод, админ, владелец.
+                </div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-number">2</div>
+              <div>
+                <div class="step-title">Настройка правил</div>
+                <div class="step-text">
+                  Через <code>/настройки</code> выбираете лимит предупреждений, действие при превышении (мут/кик/бан) и время мута.
+                </div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-number">3</div>
+              <div>
+                <div class="step-title">Автомодерация + ручные действия</div>
+                <div class="step-text">
+                  Лисси автоматически чистит чат и карает нарушителей. Модераторы в любой момент могут применить /бан или /сброс_варнов по reply.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="how-card" id="connect">
+          <h3 style="font-size:13px;font-weight:600;margin-bottom:6px;">Как подключить Лисси</h3>
+          <p>
+            1. Найдите бота «Лисси – чат менеджер» в MAX и добавьте в беседу.<br>
+            2. Дайте ему права на чтение и удаление сообщений.<br>
+            3. В беседе выполните:
+          </p>
+          <pre class="how-code">/инициализация
+/настройки</pre>
+          <p style="margin-top:6px;">
+            После этого Лисси начнёт следить за порядком. Все параметры можно менять в любой момент.
+          </p>
+        </aside>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq">
+        <h2 class="section-title">Частые вопросы</h2>
+        <dl class="faq">
+          <dt>Нужно ли что‑то устанавливать на сервер?</dt>
+          <dd>Нет, бот работает в облаке. Достаточно добавить его в беседу MAX и выдать права.</dd>
+          <dt>Можно ли отключить мат‑фильтр?</dt>
+          <dd>Да, владелец чата может изменить настройки или временно отключить фильтр через команды.</dd>
+          <dt>Лисси банит админов и владельца?</dt>
+          <dd>Нет, поведение бота для высоких рангов можно гибко настроить или полностью исключить.</dd>
+        </dl>
+      </section>
+    </main>
+
+        <footer>
+      <span>© Лисси — чат‑менеджер. Порядок в беседах без лишней головной боли.</span>
+      <span>
+        Связаться:
+        <a href="https://max.ru/u/f9LHodD0cOKgrvVEsbrS58plbTXocIW7vSRzmvlIvMrKUD7ZzfqzydJTAUk" target="_blank" rel="noopener noreferrer">
+          написать разработчику
+        </a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    // плавный скролл для ссылок навигации (на случай старых браузеров можно не трогать)
+    document.querySelectorAll('nav a[href^="#"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = a.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
